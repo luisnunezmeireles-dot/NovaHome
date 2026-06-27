@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nova Home 2.0</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#f6f2eb;
+}
+
+header{
+background:#e8ddd0;
+padding:25px;
+text-align:center;
+box-shadow:0 2px 8px rgba(0,0,0,.1);
+}
+
+h1{
+margin:0;
+font-size:40px;
+color:#5f4b32;
+}
+
+.sub{
+color:#666;
+margin-top:5px;
+}
+
+.controls{
+padding:15px;
+text-align:center;
+}
+
+input,select{
+padding:10px;
+border:1px solid #ccc;
+border-radius:8px;
+margin:5px;
+width:220px;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+gap:15px;
+padding:20px;
+}
+
+.card{
+background:white;
+border-radius:12px;
+overflow:hidden;
+box-shadow:0 3px 10px rgba(0,0,0,.1);
+transition:.2s;
+}
+
+.card:hover{
+transform:translateY(-3px);
+}
+
+.img{
+height:160px;
+background:#ddd;
+display:flex;
+align-items:center;
+justify-content:center;
+color:#666;
+}
+
+.img img{
+width:100%;
+height:100%;
+object-fit:cover;
+display:block;
+}
+.info{
+padding:15px;
+}
+
+.precio{
+font-size:24px;
+font-weight:bold;
+color:#5f4b32;
+}
+
+.btn{
+width:100%;
+padding:10px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+margin-top:8px;
+font-weight:bold;
+}
+
+.add{
+background:#5f4b32;
+color:white;
+}
+
+.cart{
+position:fixed;
+right:15px;
+bottom:15px;
+width:320px;
+max-height:70vh;
+overflow:auto;
+background:white;
+border-radius:12px;
+padding:15px;
+box-shadow:0 3px 12px rgba(0,0,0,.2);
+}
+
+.cart h3{
+margin-top:0;
+}
+
+.item{
+display:flex;
+justify-content:space-between;
+margin:6px 0;
+font-size:14px;
+}
+
+.del{
+background:#d9534f;
+color:white;
+border:none;
+border-radius:5px;
+cursor:pointer;
+padding:2px 8px;
+}
+
+.wsp{
+display:block;
+background:#25D366;
+color:white;
+text-decoration:none;
+text-align:center;
+padding:12px;
+border-radius:8px;
+margin-top:12px;
+font-weight:bold;
+}
+
+.counter{
+background:#5f4b32;
+color:white;
+padding:4px 10px;
+border-radius:20px;
+font-size:14px;
+}
+/* Overlay fondo oscuro */
+.lightbox {
+  display: none;
+  position: fixed;
+  z-index: 9999;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.85);
+  justify-content: center;
+  align-items: center;
+}
+
+/* Imagen ampliada */
+.lightbox img {
+  max-width: 90%;
+  max-height: 90%;
+  border-radius: 10px;
+  box-shadow: 0 0 20px rgba(255,255,255,0.2);
+  transform: scale(0.95);
+  animation: zoomIn 0.2s ease forwards;
+}
+
+@keyframes zoomIn {
+  to { transform: scale(1); }
+}
+
+/* Botón cerrar */
+.lightbox .close {
+  position: absolute;
+  top: 20px;
+  right: 30px;
+  color: white;
+  font-size: 35px;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Nova Home</h1>
+<div class="sub">Textil para el hogar · Calidad y confort</div>
+<br>
+<span class="counter">🛒 <span id="count">0</span> productos</span>
+</header>
+
+<div class="controls">
+<input id="q" placeholder="Buscar producto">
+<select id="cat">
+<option value="">Todas las categorías</option>
+</select>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="cart">
+<h3>🛒 Mi Consulta</h3>
+
+<div id="lista"></div>
+
+<a id="wsp" class="wsp" href="#">
+Comprar
+</a>
+</div>
+
+<script>
+
+const whatsapp="5492664865587";
+
+const productos=[
+
+{c:"Alfombras de baño",n:"Alfombra bañera Campomayo antideslizante",p:4800,fotos:["alfombra bañera campomayo antideslizante.jpg"]},
+
+{c:"Cortinas",n:"Cortina baño teflón programada",p:18250,fotos:["Cortina baño teflón programada.jpeg"]},
+{c:"Cortinas",n:"Cortina bordada",p:25000,fotos:["Cortina bordada.jpeg"]},
+{c:"Cortinas",n:"Cortina lisa con protector y gancho metálico",p:25000,fotos:["Cortina lisa con protector y gancho metálico.jpeg"]},
+{c:"Cortinas",n:"Cortina teflón con gancho metálico",p:22000,fotos:["Cortina teflón con gancho metálico.jpeg"]},
+
+{c:"Acolchados",
+n:"Acolchado línea Liso Dracar 1½ Plaza",
+p:27800,
+fotos:[
+"Acolchado linea LISO Dracar 1 12 pl.jpeg",
+"Acolchado linea LISO Dracar 1 12 pl(1).jpeg"
+]},
+{c:"Acolchados",n:"Acolchado línea Suprem Liso 2½ Plazas",p:64000,fotos:["Acolchado línea Suprem Liso 2½ Plazas.jpeg"]},
+{c:"Acolchados",n:"Acolchado Jackard Pluma 2½ Plazas",p:64000,fotos:["Acolchado Jackard Pluma 2½ Plazas.jpeg"]},
+{c:"Acolchados",n:"Acolchado Triple Reversible 1½ Plaza",p:66500,fotos:["Acolchado Triple Reversible 1½ Plaza.jpeg"]},
+
+{c:"Frazadas",n:"Frazada Embozo Flannel Jackard 2½ Plazas",p:38000,fotos:["Frazada Embozo Flannel Jackard 2½ Plazas.jpeg"]},
+{c:"Frazadas",n:"Frazada Alpes Doble Faz King",p:72000,fotos:["frazada alpes doble faz king.jpeg"]},
+{c:"Frazadas",n:"Frazada Wash Queen",p:86000,fotos:["Frazada Wash Queen.jpeg"]},
+{c:"Frazadas",n:"Frazada Línea Nord 2½ Plazas",p:34000,fotos:["Frazada Línea Nord 2½ Plazas.jpeg"]},
+{c:"Frazadas",n:"Frazada Flannel Merina 1½ Plaza",p:30200,fotos:["Frazada Flannel Merina 1½ Plaza.jpeg"]},
+
+{c:"Quilts",n:"Colcha Quilt Reversible con Funda 1½ Plaza",p:31000,fotos:["Colcha Quilt Reversible con Funda 1½ Plaza.jpeg"]},
+{c:"Quilts",n:"Colcha Quilt Reversible con Fundas 2½ Plazas",p:44600,fotos:["Colcha Quilt Reversible con Fundas 2½ Plazas(1).jpeg"]},
+{c:"Quilts",n:"Colcha Quilt Reversible con Fundas King",p:50200,fotos:["Colcha Quilt Reversible con Fundas King(1).jpeg"]},
+
+{c:"Sábanas",n:"Sábana Danubio Percal 180 Hilos 2½ Plaza",p:77000,fotos:["sabana danubio percal 180 hilos 2 12 plaza.jpeg"]},
+{c:"Sábanas",n:"Sábana Danubio Colecciones Percal 180 Hilos King",p:86000,fotos:["sabana danubio percal 180 hilos King.jpeg"]},
+{c:"Sábanas",n:"Juego Sábana Bordada Savignon Queen 800 Hilos",p:55000,fotos:["juego sabana bordada savignon queen 800 h.jpeg"]},
+{c:"Sábanas",n:"Sábana Campomayo Línea Family 2½ Plazas",p:38000,fotos:["Sábana Campomayo Línea Family 2½ Plazas.jpeg"]},
+{c:"Sábanas",n:"Sábana Boutique Emboss King 1200 Hilos",p:57000,fotos:["Sábana Boutique Emboss King 1200 Hilos.jpeg"]},
+{c:"Sábanas",n:"Sábana Prelavada 90 GS King",p:52000,fotos:["Sábana Prelavada 90 GS King.jpeg"]},
+{c:"Sábanas",n:"Sábana Campomayo 2000 Hilos Piel de Durazno 2½ Plazas",p:58000,fotos:["Sábana Campomayo 2000 Hilos Piel de Durazno 2½ Plazas.jpeg"]},
+{c:"Sábanas",n:"Sábana Campomayo 2000 Hilos Piel de Durazno King",p:65000,fotos:["Sábana Campomayo 2000 Hilos Piel de Durazno 2½ Plazas.jpeg"]},
+{c:"Sábanas",n:"Sábana Infantil 1½ Plaza",p:35000,fotos:["Sábana Infantil 1½ Plaza con Lonchera Térmica de Regalo.jpeg"]},
+
+{c:"Sets Ajustables",n:"Set Ajustable 1½ Plaza (Unidad)",p:10200,fotos:["Set Ajustable 1½ Plaza (Unidad).jpeg"]},
+{c:"Sets Ajustables",n:"Set Ajustable 1½ Plaza (Pack x3 🔥)",p:28000,fotos:["Set Ajustable 1½ Plaza (Pack x3 🔥).jpeg"]},
+{c:"Sets Ajustables",n:"Set Ajustable 2½ Plazas (Unidad)",p:15200,fotos:["Set Ajustable 2½ Plazas (Unidad).gif"]},
+{c:"Sets Ajustables",n:"Set Ajustable 2½ Plazas (Pack x3 🔥)",p:42000,fotos:["Set Ajustable 2½ Plazas x3.jpeg"]},
+
+{c:"Toallas",n:"Juego Toalla y Toallón TEKA Jackard",p:12000,fotos:["Juego Toalla y Toallón TEKA Jackard.jpg"]},
+{c:"Toallas",n:"Repasadores Multicolor Ultra Absorbente - Campomayo",p:3500,fotos:["Repasadores Multicolor Ultra Absorbente - Campomayo.webp"]},
+{c:"Toallas",n:"Repasadores 100% Algodón Corazones - Teka",p:2800,fotos:["Repasadores 100% Algodón Corazones - Teka.jpg"]},
+
+{c:"Cocina",n:"Paño Escurridor Absorbente TEKA",p:5200,fotos:["paño escurridor absorbente TEKA.jpeg"]},
+
+{c:"Covers",n:"Cover Barcelona King Size",p:92000,fotos:["Cover Barcelona King Size.jpeg"]}
+
+];
+const carrito=[];
+
+const grid=document.getElementById("grid");
+const q=document.getElementById("q");
+const cat=document.getElementById("cat");
+
+[...new Set(productos.map(x=>x.c))]
+.forEach(x=>cat.innerHTML+=`<option>${x}</option>`);
+
+function render(){
+
+grid.innerHTML="";
+
+productos
+.filter(x=>
+(!cat.value || x.c===cat.value)
+&&
+x.n.toLowerCase().includes(q.value.toLowerCase())
+)
+
+.forEach(x=>{
+
+grid.innerHTML+=`
+<div class="card">
+
+<div class="img">
+  <img src="Fotos/${x.fotos[0]}"
+       onclick="openLightbox(this.src)"
+       onerror="this.parentElement.innerHTML='Foto próximamente'">
+</div>
+<div class="info">
+
+<h3>${x.n}</h3>
+
+<p>${x.c}</p>
+
+<div class="precio">
+$ ${Number(x.p).toLocaleString('es-AR')}
+</div>
+
+<button
+class="btn add"
+onclick="agregar('${x.n}')">
+Agregar al carrito
+</button>
+
+</div>
+</div>
+`;
+
+});
+
+}
+
+function agregar(nombre){
+
+if(!carrito.includes(nombre)){
+carrito.push(nombre);
+actualizar();
+}
+
+}
+
+function quitar(nombre){
+
+const i=carrito.indexOf(nombre);
+
+if(i>-1){
+carrito.splice(i,1);
+actualizar();
+}
+
+}
+
+function actualizar(){
+
+document.getElementById("count").innerText=carrito.length;
+
+let html="";
+
+carrito.forEach(x=>{
+
+html+=`
+<div class="item">
+<span>${x}</span>
+<button
+class="del"
+onclick="quitar('${x}')">
+X
+</button>
+</div>
+`;
+
+});
+
+document.getElementById("lista").innerHTML=html;
+
+let msg="Hola, me interesan los siguientes productos:%0A%0A";
+
+carrito.forEach(x=>{
+msg+="• "+x+"%0A";
+});
+
+document.getElementById("wsp").href=
+"https://wa.me/"+whatsapp+"?text="+msg;
+
+}
+
+q.oninput=render;
+cat.onchange=render;
+
+render();
+
+</script>
+
+</body>
+</html>
+<!-- LIGHTBOX -->
+<div id="lightbox" class="lightbox">
+  <span class="close" onclick="closeLightbox()">&times;</span>
+  <img id="lightbox-img" src="">
+</div>
+
+<script>
+function openLightbox(src) {
+  document.getElementById("lightbox").style.display = "flex";
+  document.getElementById("lightbox-img").src = src;
+}
+
+function closeLightbox() {
+  document.getElementById("lightbox").style.display = "none";
+  document.getElementById("lightbox-img").src = "";
+}
+
+document.addEventListener("click", function(e) {
+  const lb = document.getElementById("lightbox");
+  if (e.target === lb) {
+    closeLightbox();
+  }
+});
+</script>
